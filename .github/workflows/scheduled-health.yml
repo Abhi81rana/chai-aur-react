@@ -21,10 +21,13 @@ jobs:
         with:
           node-version: 20
           cache: npm
+          cache-dependency-path: live-chat-react/package-lock.json
 
       - name: Install dependencies
+        working-directory: live-chat-react
         run: npm ci
 
-      - name: Verify the production build
+      - name: Build application
+        working-directory: live-chat-react
         run: npm run build
 

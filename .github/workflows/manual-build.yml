@@ -3,15 +3,6 @@ name: Manual build
 on:
   workflow_dispatch:
     inputs:
-      environment:
-        description: Build environment label
-        required: true
-        default: development
-        type: choice
-        options:
-          - development
-          - staging
-          - production
       node-version:
         description: Node.js version
         required: true
@@ -27,7 +18,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment: ${{ inputs.environment }}
 
     steps:
       - name: Checkout source
@@ -38,12 +28,13 @@ jobs:
         with:
           node-version: ${{ inputs.node-version }}
           cache: npm
+          cache-dependency-path: live-chat-react/package-lock.json
 
       - name: Install dependencies
+        working-directory: live-chat-react
         run: npm ci
 
       - name: Build application
+        working-directory: live-chat-react
         run: npm run build
-        env:
-          BUILD_ENVIRONMENT: ${{ inputs.environment }}
 

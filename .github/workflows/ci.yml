@@ -1,24 +1,20 @@
-name: CI
+name: Pull Request CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
+    branches: [main]
+  push:
     branches: [main]
 
 permissions:
   contents: read
 
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build:
-    name: Build on Node.js ${{ matrix.node-version }}
+    name: Build live-chat app
     runs-on: ubuntu-latest
+
     strategy:
-      fail-fast: false
       matrix:
         node-version: [18, 20]
 
@@ -31,10 +27,13 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
+          cache-dependency-path: live-chat-react/package-lock.json
 
       - name: Install dependencies
+        working-directory: live-chat-react
         run: npm ci
 
       - name: Build application
+        working-directory: live-chat-react
         run: npm run build
 
